@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f3ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png">
+<title>2027 · 生活系统</title>
+<style>
+  :root{
+    --paper:#f7f3ea; --card:#fffdf8; --ink:#26241f; --muted:#8b8478;
+    --line:#e7dfcd; --accent:#2f6f63; --accent2:#c05a33; --soft:#efe9db;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    font-size:15px; line-height:1.7; padding-bottom:84px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .serif{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","SimSun",Georgia,serif}
+  header#top{
+    position:sticky; top:0; z-index:20; background:rgba(247,243,234,.94);
+    backdrop-filter:blur(8px); border-bottom:1px solid var(--line);
+    padding:12px 18px 10px; display:flex; justify-content:space-between; align-items:flex-end; gap:10px;
+  }
+  header#top .brand{font-size:18px; letter-spacing:.06em}
+  header#top .sub{font-size:12px; color:var(--muted); text-align:right; line-height:1.5}
+  main{max-width:720px; margin:0 auto; padding:14px 16px 30px}
+  .view{display:none}
+  .view.on{display:block; animation:fade .22s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(4px)}to{opacity:1; transform:none}}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:16px 16px 14px; margin:0 0 14px; box-shadow:0 1px 0 rgba(38,36,31,.03);
+  }
+  .card h2{
+    margin:0 0 10px; font-size:16px; font-weight:600; letter-spacing:.04em;
+    display:flex; align-items:baseline; gap:8px;
+  }
+  .card h2 .hint{font-size:12px; color:var(--muted); font-weight:400; letter-spacing:0}
+  .card.tinted{background:linear-gradient(180deg,#fdf9ef,#fbf6ea)}
+  .quote{border-left:3px solid var(--accent); padding:14px 16px}
+  .quote p{margin:0; font-size:17px; line-height:1.75; color:#2a3a35}
+  .quote .qlabel{font-size:11px; letter-spacing:.18em; color:var(--muted); margin-bottom:6px}
+  input[type=text],textarea,input:not([type]){
+    width:100%; font:inherit; color:var(--ink); background:#fff;
+    border:1px solid var(--line); border-radius:10px; padding:9px 11px; outline:none;
+  }
+  input[type=text]:focus,textarea:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(47,111,99,.08)}
+  textarea{resize:vertical; min-height:96px; line-height:1.75}
+  .three{display:flex; flex-direction:column; gap:8px}
+  .three .row{display:flex; align-items:center; gap:8px}
+  .three .row input{flex:1 1 auto; min-width:0; width:auto}
+  .three .num{width:16px; color:var(--muted); font-size:13px; text-align:center}
+  .sliders{display:flex; flex-direction:column; gap:4px; margin:12px 0 6px}
+  .sl{display:flex; align-items:center; gap:10px; font-size:13px; color:#55514a}
+  .sl input[type=range]{flex:1; accent-color:var(--accent); height:22px}
+  .sl b{width:22px; text-align:right; font-variant-numeric:tabular-nums; color:var(--accent)}
+  .habits{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 4px}
+  .pill{display:inline-flex; align-items:center; gap:6px; padding:6px 11px; border:1px solid var(--line);
+        border-radius:999px; font-size:13px; color:#4a463e; background:#fff; cursor:pointer; user-select:none}
+  .pill input{accent-color:var(--accent); margin:0}
+  .pill:has(input:checked){background:#eaf3ef; border-color:#b9d6cc; color:#1f4d43}
+  button{font:inherit; cursor:pointer}
+  .primary{
+    width:100%; margin-top:14px; padding:11px; border-radius:12px; border:none;
+    background:var(--accent); color:#fff; font-size:15px; letter-spacing:.06em;
+  }
+  .primary:active{transform:translateY(1px)}
+  .primary.done{background:#dfe9e4; color:#2f6f63; border:1px solid #b9d6cc}
+  .ghost{
+    padding:8px 14px; border-radius:10px; border:1px solid var(--line);
+    background:#fff; color:#4a463e; font-size:13px;
+  }
+  .ghost.accent{border-color:#c07a5c; color:var(--accent2)}
+  .note{font-size:12px; color:var(--muted); margin-top:8px; min-height:16px}
+  .note.warn{color:var(--accent2)}
+  .count{font-size:12px; color:var(--muted); text-align:right; margin-top:4px}
+  .goal{padding:14px 16px}
+  .goal .gtop{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px}
+  .goal .gname{font-size:16px; font-weight:600; letter-spacing:.05em}
+  .goal .gmin{font-size:12px; color:var(--accent); background:#eaf3ef; padding:3px 9px; border-radius:999px; white-space:nowrap}
+  .goal .gwhy{font-size:13px; color:#6d685e; margin:2px 0 10px}
+  .goal .bar{height:8px; background:var(--soft); border-radius:99px; overflow:hidden; margin:8px 0 6px}
+  .goal .bar i{display:block; height:100%; background:linear-gradient(90deg,#3f8477,#7bb3a4); border-radius:99px; transition:width .3s}
+  .goal .plab{font-size:12px; color:var(--muted)}
+  .goal .next{font-size:13px; margin-top:8px}
+  .goal input[data-gtitle]{flex:1; width:auto; min-width:0; border:none; background:transparent; padding:2px 0; font-size:16px; font-weight:600; letter-spacing:.05em; color:var(--ink)}
+  .goal input[data-gmin]{flex:0 1 46%; width:auto; min-width:0; border:none; background:#eaf3ef; border-radius:999px; padding:3px 9px; font-size:12px; color:var(--accent); text-align:right}
+  .goal input[data-gwhy]{width:100%; border:none; background:transparent; padding:2px 0; font-size:13px; color:#6d685e; margin-bottom:6px}
+  .goal .next label{color:var(--muted); font-size:12px}
+  .wish{display:flex; align-items:center; gap:10px; padding:8px 0; font-size:14px; cursor:pointer}
+  .wish input{accent-color:var(--accent); width:16px; height:16px}
+  .wish.done span{text-decoration:line-through; color:var(--muted)}
+  .prompt{margin-bottom:12px}
+  .prompt label{display:block; font-size:13px; color:#5b564d; margin-bottom:5px}
+  .prompt textarea{min-height:64px}
+  .dec{border:1px solid var(--line); border-radius:12px; padding:11px 12px; margin-bottom:10px; background:#fff}
+  .dec .dtxt{font-size:14px; margin-bottom:6px; white-space:pre-wrap; word-break:break-word}
+  .dec .dmeta{font-size:12px; color:var(--muted); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap}
+  .dec .dact{display:flex; gap:8px; margin-top:9px}
+  .dec.pending{border-left:3px solid var(--accent2)}
+  .dec.keep{border-left:3px solid var(--accent)}
+  .dec.drop{opacity:.62}
+  .statrow{display:flex; gap:10px; margin-bottom:4px}
+  .stat{flex:1; text-align:center; background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 6px}
+  .stat b{display:block; font-size:24px; color:var(--accent); font-variant-numeric:tabular-nums; line-height:1.3}
+  .stat span{font-size:12px; color:var(--muted)}
+  .btnrow{display:flex; gap:10px; flex-wrap:wrap}
+  .list-clean{margin:0; padding-left:18px; font-size:14px; color:#4d4941}
+  .list-clean li{margin:5px 0}
+  .kv{font-size:13px; color:#5b564d; margin-top:10px; line-height:1.9}
+  .kv code{background:#f1ecdf; padding:2px 6px; border-radius:6px; font-size:12.5px; word-break:break-all}
+  .split{height:1px; background:var(--line); margin:14px 0}
+  .daynav{display:flex; align-items:center; gap:8px; margin:0 0 12px}
+  .daynav .dlabel{flex:1; text-align:center; font-size:13px; color:var(--muted)}
+  .daynav button:disabled{opacity:.35}
+  .chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+  .chip{font-size:12px; padding:4px 10px; border-radius:999px; border:1px solid var(--line); background:#fff; color:#5b564d; cursor:pointer}
+  .chip.on{background:#eaf3ef; border-color:#b9d6cc; color:#1f4d43}
+  .line{border-bottom:1px dashed var(--line); padding:9px 0; font-size:13.5px}
+  .line:last-child{border-bottom:none}
+  .line .ld{font-size:11px; color:var(--muted); margin-bottom:2px}
+  .line .lt{white-space:pre-wrap; word-break:break-word}
+  .line .lm{display:inline-block; font-size:11px; color:var(--accent); margin-left:6px}
+  nav#tabs{
+    position:fixed; left:0; right:0; bottom:0; z-index:30; display:flex;
+    background:rgba(255,253,248,.96); backdrop-filter:blur(10px);
+    border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom);
+  }
+  nav#tabs button{
+    flex:1; background:none; border:none; padding:9px 0 10px; color:var(--muted);
+    display:flex; flex-direction:column; align-items:center; gap:1px; font-size:11px; letter-spacing:.08em;
+  }
+  nav#tabs button .ic{font-size:19px; line-height:1.2}
+  nav#tabs button.on{color:var(--accent)}
+  .toast{
+    position:fixed; left:50%; bottom:96px; transform:translateX(-50%) translateY(10px);
+    background:#26241f; color:#fff; padding:9px 16px; border-radius:999px; font-size:13px;
+    opacity:0; pointer-events:none; transition:.25s; z-index:50;
+  }
+  .toast.on{opacity:1; transform:translateX(-50%)}
+  canvas{width:100%; height:150px; display:block}
+  @media (max-width:420px){
+    header#top .brand{font-size:16px}
+    main{padding:12px 12px 26px}
+    .card{padding:14px 13px 12px}
+  }
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="brand serif">二〇二七 · 生活系统</div>
+  <div class="sub" id="sub"></div>
+</header>
+
+<main>
+  <!-- 今天 -->
+  <section class="view on" id="v-today">
+    <div class="daynav">
+      <button class="ghost" id="dPrev">‹ 前一天</button>
+      <span class="dlabel" id="dLabel"></span>
+      <button class="ghost" id="dNext">后一天 ›</button>
+      <button class="ghost" id="dToday" style="visibility:hidden">回到今天</button>
+    </div>
+
+    <div class="card quote">
+      <div class="qlabel">今天的一句话</div>
+      <p class="serif" id="quote"></p>
+    </div>
+
+    <div class="card">
+      <h2>今日三件事 <span class="hint">早上写，别的随便</span></h2>
+      <div class="three">
+        <div class="row"><span class="num">1</span><input class="three-i" data-i="0" placeholder="最想推进的那件"></div>
+        <div class="row"><span class="num">2</span><input class="three-i" data-i="1" placeholder="第二件"></div>
+        <div class="row"><span class="num">3</span><input class="three-i" data-i="2" placeholder="第三件"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>表达练习 <span class="hint">一句就够，不写也不算失败</span></h2>
+      <div class="prompt">
+        <label>今天听到 / 看到的一句好话</label>
+        <textarea id="exHeard" placeholder="只记它好在哪，不用记全" style="min-height:56px"></textarea>
+        <div class="chips" id="exMech"></div>
+      </div>
+      <div class="prompt" style="margin-bottom:0">
+        <label>今天我说的一句有意思的话</label>
+        <input id="exSaid" placeholder="没说也没关系">
+      </div>
+      <div class="note" id="exTip"></div>
+    </div>
+
+    <div class="card">
+      <h2>晚间复盘 <span class="hint">10 分钟，写给明天的自己</span></h2>
+      <textarea id="diary" placeholder="今天发生了什么？哪一刻让你觉得还不错？卡在哪儿？"></textarea>
+      <div class="count" id="diaryCount"></div>
+
+      <div class="sliders">
+        <div class="sl"><span>精力</span><input type="range" id="energy" min="1" max="10"><b id="energyV"></b></div>
+        <div class="sl"><span>情绪</span><input type="range" id="mood" min="1" max="10"><b id="moodV"></b></div>
+        <div class="sl"><span>专注</span><input type="range" id="focus" min="1" max="10"><b id="focusV"></b></div>
+      </div>
+
+      <div class="habits">
+        <label class="pill"><input type="checkbox" id="h-early"> 23:30 前躺下</label>
+        <label class="pill"><input type="checkbox" id="h-move"> 运动了</label>
+        <label class="pill"><input type="checkbox" id="h-read"> 读书了</label>
+        <label class="pill"><input type="checkbox" id="h-jp"> 日语了</label>
+        <label class="pill"><input type="checkbox" id="h-make"> 练了 / 画了</label>
+      </div>
+
+      <input id="tomorrow" placeholder="明天第一件事（早上打开就能看到）" style="margin-top:10px">
+      <button class="primary" id="doneBtn">完成今天</button>
+      <div class="note" id="doneNote"></div>
+      <div class="note" id="saveStatus" style="margin-top:2px"></div>
+    </div>
+  </section>
+
+  <!-- 目标 -->
+  <section class="view" id="v-goals">
+    <div class="card tinted" style="padding:14px 16px">
+      <div style="font-size:13px; color:#6d685e">2027 的六个面。每个面只有一条"最小版本"——状态差的时候做它也算数。</div>
+    </div>
+    <div id="goalList"></div>
+  </section>
+
+  <!-- 复盘 -->
+  <section class="view" id="v-review">
+    <div class="card">
+      <h2>2027 的满足清单 <span class="hint">这一年结束时想打的勾</span></h2>
+      <div id="wishList"></div>
+    </div>
+
+    <div class="card">
+      <h2>决策缓冲 <span class="hint">状态不好时，先过夜</span></h2>
+      <textarea id="decText" placeholder="现在很冲动想做的决定写在这儿。明天再看还想不想做。" style="min-height:74px"></textarea>
+      <button class="primary" id="decAdd">记下来，明天再说</button>
+      <div class="split"></div>
+      <div id="decList"></div>
+    </div>
+
+    <div class="card">
+      <h2>本周复盘 <span class="hint" id="weekKey"></span></h2>
+      <div class="prompt"><label>1 · 这周我坚持了什么？</label><textarea id="w0"></textarea></div>
+      <div class="prompt"><label>2 · 哪件事让我精力变好，哪件事让我变差？</label><textarea id="w1"></textarea></div>
+      <div class="prompt"><label>3 · 有没有"状态不好时做的决定"？现在还想做吗？</label><textarea id="w2"></textarea></div>
+      <div class="prompt"><label>4 · 下周只推进一件事：</label><textarea id="w3"></textarea></div>
+      <div class="prompt" style="margin-bottom:0"><label>5 · 这周有没有对人憋着的话？写一句就好。</label><textarea id="w4"></textarea></div>
+    </div>
+
+    <div class="card">
+      <h2>本月复盘 <span class="hint" id="monthKey"></span></h2>
+      <div class="prompt"><label>1 · 这个月我离"能静下来"近了吗？</label><textarea id="m0"></textarea></div>
+      <div class="prompt"><label>2 · 有没有重复 2026 的老毛病？（熬夜、拖延、乱想、状态差时做决定、对队友发火）</label><textarea id="m1"></textarea></div>
+      <div class="prompt"><label>3 · 这个月最大的收获：</label><textarea id="m2"></textarea></div>
+      <div class="prompt" style="margin-bottom:0"><label>4 · 下个月只改一件事：</label><textarea id="m3"></textarea></div>
+    </div>
+  </section>
+
+  <!-- 记录 -->
+  <section class="view" id="v-more">
+    <div class="card">
+      <h2>统计</h2>
+      <div class="statrow">
+        <div class="stat"><b id="stTotal">0</b><span>打卡天数</span></div>
+        <div class="stat"><b id="stStreak">0</b><span>连续天数</span></div>
+        <div class="stat"><b id="stYear">0%</b><span>2027 已过</span></div>
+      </div>
+      <div class="note" id="streakNote"></div>
+      <div class="split"></div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:6px">最近 30 天 · 精力 / 情绪</div>
+      <canvas id="chart"></canvas>
+    </div>
+
+    <div class="card">
+      <h2>2026 的你 <span class="hint">别忘了你做到过什么</span></h2>
+      <ul class="list-clean">
+        <li>四级稳过，日语进步了</li>
+        <li>读完了《明朝那些事》和《挽救计划》</li>
+        <li>学会了贝斯、萨克斯、画画</li>
+        <li>在草原上看月出，现场看吹管乐</li>
+        <li>第一次：参加比赛、参加演出、自己骑马、在火车上过夜</li>
+        <li>去过昆明、天津、乌兰察布、呼和浩特、楚雄</li>
+        <li>回家吃的第一顿，是最难忘的一顿</li>
+        <li>最喜欢的一部电影：Rocky</li>
+      </ul>
+      <div class="split"></div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:6px">2026 学到的：</div>
+      <div class="serif" style="font-size:16px; color:#2a3a35">宁静致远。</div>
+      <div style="font-size:13px; color:#6d685e; margin-top:6px">别先从自己身上找问题，别多跟人废话。</div>
+    </div>
+
+    <div class="card">
+      <h2>句子库 <span class="hint">你想一直保持的那种说话方式</span></h2>
+      <div class="btnrow">
+        <button class="ghost" id="lineShuffle">随机翻一句</button>
+      </div>
+      <div class="note" id="lineShuffleOut"></div>
+      <div class="split"></div>
+      <div id="lineList"></div>
+    </div>
+
+    <div class="card" id="ghCard">
+      <h2>云同步 <span class="hint">手机、电脑共用一份记录</span></h2>
+      <div class="kv" id="ghStatus" style="margin-top:0">还没连接。填一个 GitHub Token，两台设备就共用同一份记录了。</div>
+      <div style="margin-top:10px">
+        <input id="ghToken" placeholder="粘贴 GitHub Token（只存在这台设备上）" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="btnrow" style="margin-top:10px">
+        <button class="ghost accent" id="ghConnect">连接并同步</button>
+        <button class="ghost" id="ghSyncBtn">立即同步</button>
+        <button class="ghost" id="ghUnlink">断开</button>
+      </div>
+      <div class="note" id="ghNote"></div>
+    </div>
+
+    <div class="card">
+      <h2>数据</h2>
+      <div class="btnrow">
+        <button class="ghost" id="exportBtn">导出备份</button>
+        <label class="ghost" style="display:inline-block">导入备份<input type="file" id="importFile" accept="application/json" style="display:none"></label>
+      </div>
+      <div class="kv" id="netInfo"></div>
+    </div>
+  </section>
+</main>
+
+<nav id="tabs">
+  <button data-view="today" class="on"><span class="ic">✦</span>今天</button>
+  <button data-view="goals"><span class="ic">◎</span>目标</button>
+  <button data-view="review"><span class="ic">✎</span>复盘</button>
+  <button data-view="more"><span class="ic">◷</span>记录</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 小工具 ============ */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const pad = n => String(n).padStart(2, '0');
+const fmtDate = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayStr = () => fmtDate(new Date());
+function parseYMD(s){
+  const p = String(s || '2027-01-01').split('-').map(Number);
+  return new Date(p[0] || 2027, (p[1] || 1) - 1, p[2] || 1);
+}
+const nowISO = () => new Date().toISOString();
+
+function isoWeekKey(d){
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dayNum = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil((((t - yearStart) / 86400000) + 1) / 7);
+  return `${t.getUTCFullYear()}-W${pad(weekNo)}`;
+}
+const monthKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+
+function weekRange(d){
+  const t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const mon = new Date(t);
+  mon.setDate(t.getDate() - ((t.getDay() + 6) % 7));
+  const sun = new Date(mon);
+  sun.setDate(mon.getDate() + 6);
+  const f = x => `${x.getMonth()+1}月${x.getDate()}日`;
+  return `${f(mon)} – ${f(sun)}`;
+}
+
+const QUOTES = [
+  '宁静致远。',
+  '今天只要比昨天早睡半小时，就算赢。',
+  '状态不好时不做重大决定——先睡觉，明天再说。',
+  '先把最小版本做完，再谈完美。',
+  '能静下来，就是今年最大的本事。',
+  '你已经做到过：四级稳过、日语进步、读完两本厚书。',
+  '贝斯、萨克斯、画、唱歌——挑一个，练 15 分钟。',
+  '比赛不会因为你焦虑而赢，但会因为你和队友好好说话而赢。',
+  '想学的东西太多，先做最想的那一件。',
+  '草原上的月出、现场吹管乐、Rocky——记住那种感觉，它会带你往前走。',
+  '别跟人废话，也别跟自己废话。',
+  '把手机放到伸手够不到的地方，十分钟只做一件事。',
+  '精致不是买什么，是桌面、衣服、作息都说得过去。',
+  '慢就是快。',
+  '今天不厉害没关系，没断就行。',
+  '写下来，脑子就不用一直记着。',
+  '迷茫的时候，做手边最小的一件具体事。',
+  '你有三个愿望：比赛没失败、暑假去新加坡、一张演唱会票。',
+  '别在晚上做决定，晚上只会放大情绪。',
+  '先照顾身体，它是一切的本钱。',
+  '今年不跟别人比，只跟昨天的自己比。',
+  '好好吃饭，好好睡觉，这就是硬道理。',
+  '想到的事，要么做，要么写下来，别反复想。',
+  '今天有没有一分钟，是完全属于你自己的？',
+  '允许自己状态差，但别让它变成连续剧。',
+  '拖延的尽头往往是"开始五分钟"。',
+  '你不需要更多计划，你需要开始。',
+  '2027 比 2026 好一点，就够。'
+];
+
+/* ============ 状态 ============ */
+const S = { state: null };
+let saveTimer = null;
+let statusEl = null;
+let viewDate = todayStr();
+
+const MECHANISMS = [
+  { k: 'mis',   label: '错位',     tip: '把 A 场合的话放到 B 场合：用正经语气说小事，或用胡话说正事。' },
+  { k: 'turn',  label: '转折',     tip: '先顺着对方说，再拐个弯。前半句要真诚，后半句才好笑。' },
+  { k: 'self',  label: '自嘲',     tip: '先拿自己开刀，最安全。把自己放在笑话里，而不是把对方。' },
+  { k: 'twist', label: '接歪',     tip: '把对方的话接一半，再接歪一半。像接球，接住了再扔偏一点。' },
+  { k: 'call',  label: 'callback', tip: '把之前出现过的小细节翻出来。记性就是幽默。' },
+  { k: 'exact', label: '夸张的精确', tip: '用具体到离谱的数字说事："三分钟前刚说三分钟就好。"' },
+  { k: 'other', label: '别的',     tip: '' }
+];
+
+const EXPR_TIPS = [
+  '先接情绪，再抖机灵。顺序反了，就变成阴阳怪气。',
+  '等半拍。抢着说的梗，十次有九次不好笑。',
+  '梗只说一次。对方没接住，就放下，别解释。',
+  '先记别人的一句话，下次用上——这叫 callback，比新梗更暖。',
+  '自嘲优先，自夸最后。',
+  '今天听来的那句好话，说给一个人听就够了。',
+  '说不好也没关系，说了才算练过。'
+];
+
+function setStatus(txt, warn){
+  if (statusEl){ statusEl.textContent = txt; statusEl.classList.toggle('warn', !!warn); }
+}
+let toastTimer = null;
+function toast(txt, warn){
+  const el = $('#toast');
+  el.textContent = txt;
+  el.classList.toggle('on', true);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('on'), 1800);
+}
+
+function ensureDay(d){
+  const st = S.state;
+  if (!st.days[d]) st.days[d] = {};
+  const day = st.days[d];
+  if (!day.morning) day.morning = { three: ['','',''], note: '' };
+  if (!Array.isArray(day.morning.three)) day.morning.three = ['','',''];
+  while (day.morning.three.length < 3) day.morning.three.push('');
+  if (!day.evening) day.evening = {};
+  const e = day.evening;
+  if (e.diary === undefined) e.diary = '';
+  if (e.energy === undefined) e.energy = 5;
+  if (e.mood === undefined) e.mood = 5;
+  if (e.focus === undefined) e.focus = 5;
+  if (!e.habits) e.habits = {};
+  if (e.tomorrow === undefined) e.tomorrow = '';
+  if (e.done === undefined) e.done = false;
+  if (!day.expression) day.expression = { heard: '', said: '', mech: '' };
+  const x = day.expression;
+  if (x.heard === undefined) x.heard = '';
+  if (x.said === undefined) x.said = '';
+  if (x.mech === undefined) x.mech = '';
+  return day;
+}
+
+function peekDay(d){
+  const day = S.state.days[d];
+  if (!day) return null;
+  return day;
+}
+
+// 只读：不存在也不写入，避免浏览历史时留下空记录
+function getDay(d){
+  if (S.state.days[d]) return ensureDay(d);
+  const blank = {
+    morning: { three: ['', '', ''], note: '' },
+    evening: { diary: '', energy: 5, mood: 5, focus: 5, habits: {}, tomorrow: '', done: false },
+    expression: { heard: '', said: '', mech: '' }
+  };
+  return blank;
+}
+
+function ensureWeek(k){
+  const st = S.state;
+  if (!st.weeks[k]) st.weeks[k] = { q: ['','','','',''] };
+  if (!Array.isArray(st.weeks[k].q)) st.weeks[k].q = ['','','','',''];
+  while (st.weeks[k].q.length < 5) st.weeks[k].q.push('');
+  return st.weeks[k];
+}
+function ensureMonth(k){
+  const st = S.state;
+  if (!st.months[k]) st.months[k] = { q: ['','','',''] };
+  if (!Array.isArray(st.months[k].q)) st.months[k].q = ['','','',''];
+  while (st.months[k].q.length < 4) st.months[k].q.push('');
+  return st.months[k];
+}
+
+/* ============ 数据层：本机优先，云端可选 ============ */
+const LS_KEY = 'life2027.state';
+const GH_KEY = 'life2027.gh';
+let ghTimer = null, ghBusy = false;
+
+function freshState(){
+  return {
+    version: 1,
+    settings: { start: '2027-01-01', wake: '07:30', sleep: '23:30' },
+    goals: [
+      { id: 'body', title: '身体', why: '2027 不想再熬夜、不锻炼、没有朝气。先有精力，其他事才做得动。', min: '今天早睡 30 分钟 / 下楼走 10 分钟', next: '', progress: 0 },
+      { id: 'mind', title: '头脑', why: '2026 我读完了《明朝那些事》和《挽救计划》，四级稳过，日语也在进步——我做得到。', min: '读 5 页 / 日语 10 分钟', next: '', progress: 0 },
+      { id: 'passion', title: '热爱', why: '贝斯、萨克斯、画、唱歌、跳舞——这些让我觉得活着有意思。', min: '练 15 分钟 / 画一张', next: '', progress: 0 },
+      { id: 'work', title: '事业', why: '2026 最大的失败是比赛关键期和队友吵架。2027 我要比赛没失败。', min: '今天有没有对队友憋着的话？说一句', next: '', progress: 0 },
+      { id: 'far', title: '远方', why: '2026 想要却没得到的是演唱会票；2027 暑假想成功去新加坡。', min: '查一次信息 / 存下 20 块', next: '', progress: 0 },
+      { id: 'calm', title: '心', why: '想法太多、安静不下来、容易迷茫。我要的是『能静下来』和『关于自我的思考』。', min: '写三行：我在担心什么', next: '', progress: 0 }
+    ],
+    wishlist: [
+      { text: '比赛没失败', done: false },
+      { text: '暑假成功去新加坡', done: false },
+      { text: '拿到演唱会的票', done: false }
+    ],
+    days: {}, weeks: {}, months: {}, decisions: []
+  };
+}
+
+function normState(st){
+  const base = freshState();
+  if (!st || typeof st !== 'object') return base;
+  const out = Object.assign({}, base, st);
+  out.settings = Object.assign({}, base.settings, st.settings || {});
+  out.days = st.days && typeof st.days === 'object' ? st.days : {};
+  out.weeks = st.weeks && typeof st.weeks === 'object' ? st.weeks : {};
+  out.months = st.months && typeof st.months === 'object' ? st.months : {};
+  out.decisions = Array.isArray(st.decisions) ? st.decisions : [];
+  out.goals = Array.isArray(st.goals) && st.goals.length ? st.goals : base.goals;
+  out.wishlist = Array.isArray(st.wishlist) && st.wishlist.length ? st.wishlist : base.wishlist;
+  return pruneState(out);
+}
+
+// 空记录不占位置：浏览历史、打开复盘页不该在数据里留垃圾
+function pruneState(st){
+  const days = st.days || {};
+  for (const k of Object.keys(days)){
+    const d = days[k] || {};
+    const m = d.morning || {};
+    const e = d.evening || {};
+    const x = d.expression || {};
+    const anyM = (m.three || []).some(t => t && String(t).trim());
+    const anyE = (e.diary && String(e.diary).trim()) ||
+      (e.tomorrow && String(e.tomorrow).trim()) ||
+      e.done === true ||
+      Object.keys(e.habits || {}).some(h => e.habits[h]) ||
+      (e.energy !== undefined && +e.energy !== 5) ||
+      (e.mood !== undefined && +e.mood !== 5) ||
+      (e.focus !== undefined && +e.focus !== 5);
+    const anyX = (x.heard && String(x.heard).trim()) || (x.said && String(x.said).trim()) || x.mech;
+    if (!anyM && !anyE && !anyX) delete days[k];
+  }
+  for (const k of Object.keys(st.weeks || {})){
+    if (!((st.weeks[k].q || []).some(v => v && String(v).trim()))) delete st.weeks[k];
+  }
+  for (const k of Object.keys(st.months || {})){
+    if (!((st.months[k].q || []).some(v => v && String(v).trim()))) delete st.months[k];
+  }
+  return st;
+}
+
+function readLocal(){
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+function writeLocal(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S.state)); } catch (e) {}
+}
+
+function timeHM(){
+  const d = new Date();
+  return pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+
+function touch(){
+  writeLocal();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, 700);
+}
+
+async function flush(){
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  writeLocal();
+  if (S.mode === 'server'){
+    try{
+      const r = await fetch('/api/state', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(S.state)
+      });
+      if (!r.ok) throw new Error('save failed');
+      const j = await r.json();
+      if (statusEl){
+        statusEl.textContent = '已保存 ' + String(j.savedAt || '').slice(11, 16);
+        statusEl.classList.remove('warn');
+      }
+    }catch(err){
+      if (statusEl){ statusEl.textContent = '没存到服务，但已存在本机'; statusEl.classList.add('warn'); }
+    }
+    if (ghCfg().token && ghCfg().owner && ghCfg().repo){
+      clearTimeout(ghTimer);
+      ghTimer = setTimeout(() => { ghSync().catch(() => {}); }, 2500);
+    }
+  } else {
+    if (statusEl){
+      statusEl.textContent = '已存到本机 ' + timeHM();
+      statusEl.classList.remove('warn');
+    }
+    if (ghCfg().token && ghCfg().owner && ghCfg().repo){
+      clearTimeout(ghTimer);
+      ghTimer = setTimeout(() => { ghSync().catch(() => {}); }, 2500);
+    }
+  }
+}
+
+window.addEventListener('pagehide', () => {
+  writeLocal();
+  if (S.mode === 'server' && saveTimer){
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    try { navigator.sendBeacon('/api/state', new Blob([JSON.stringify(S.state)], { type: 'application/json' })); } catch (e) {}
+  }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){ writeLocal(); }
+  else if (ghCfg().token && ghCfg().owner && ghCfg().repo) { ghSync().catch(() => {}); }
+});
+
+/* ============ 合并：按 _m 时间戳，新的赢 ============ */
+function pickNewer(a, b){
+  if (!a) return b;
+  if (!b) return a;
+  const ta = +a._m || 0, tb = +b._m || 0;
+  if (tb > ta) return b;
+  if (ta > tb) return a;
+  return Object.assign({}, a, b);
+}
+function mergeMap(a, b){
+  const out = Object.assign({}, a || {});
+  const src = b || {};
+  for (const k in src) out[k] = pickNewer(out[k], src[k]);
+  return out;
+}
+function mergeList(a, b, keyFn){
+  const m = new Map();
+  (a || []).forEach(x => { const k = keyFn(x); if (k !== undefined && k !== null) m.set(k, x); });
+  (b || []).forEach(x => {
+    const k = keyFn(x);
+    if (k === undefined || k === null) return;
+    m.set(k, pickNewer(m.get(k), x));
+  });
+  return Array.from(m.values());
+}
+function mergeStates(a, b){
+  a = normState(a); b = normState(b);
+  const out = {};
+  out.version = 1;
+  out.settings = pickNewer(a.settings, b.settings);
+  out.days = mergeMap(a.days, b.days);
+  out.weeks = mergeMap(a.weeks, b.weeks);
+  out.months = mergeMap(a.months, b.months);
+  out.decisions = mergeList(a.decisions, b.decisions, x => x && x.id);
+  out.goals = mergeList(a.goals, b.goals, x => x && x.id);
+  const wa = a.wishlist.map((x, i) => Object.assign({ _i: i }, x));
+  const wb = b.wishlist.map((x, i) => Object.assign({ _i: i }, x));
+  out.wishlist = mergeList(wa, wb, x => x && x._i).map(x => { const y = Object.assign({}, x); delete y._i; return y; });
+  return out;
+}
+
+/* ============ 云端同步：GitHub 私有仓库里的 data.json ============ */
+function ghCfg(){
+  try { return JSON.parse(localStorage.getItem(GH_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+function saveGh(cfg){
+  try { localStorage.setItem(GH_KEY, JSON.stringify(cfg || {})); } catch (e) {}
+}
+function b64enc(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function b64dec(b64){
+  const bin = atob(String(b64 || '').replace(/\s+/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function ghSetStatus(txt, warn){
+  const el = $('#ghStatus');
+  if (el){ el.innerHTML = esc(txt); el.style.color = warn ? 'var(--accent2)' : ''; }
+}
+async function ghApi(path, opts){
+  const cfg = ghCfg();
+  const headers = Object.assign({
+    'Authorization': 'Bearer ' + cfg.token,
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28'
+  }, (opts && opts.headers) || {});
+  return fetch('https://api.github.com' + path, Object.assign({}, opts, { headers }));
+}
+async function ghGetFile(){
+  const cfg = ghCfg();
+  const file = cfg.file || 'data.json';
+  const branch = cfg.branch || 'main';
+  const path = `/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURIComponent(file)}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`;
+  const r = await ghApi(path);
+  if (r.status === 404) return { remote: null, sha: null };
+  if (!r.ok) throw new Error('读取失败 ' + r.status);
+  const j = await r.json();
+  let remote = null;
+  try { remote = JSON.parse(b64dec(j.content || '')); } catch (e) { remote = null; }
+  return { remote, sha: j.sha };
+}
+async function ghPutFile(state, sha, message){
+  const cfg = ghCfg();
+  const file = cfg.file || 'data.json';
+  const path = `/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURIComponent(file)}`;
+  const body = {
+    message: message || ('sync ' + new Date().toISOString()),
+    content: b64enc(JSON.stringify(state)),
+    branch: cfg.branch || 'main'
+  };
+  if (sha) body.sha = sha;
+  const r = await ghApi(path, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok){
+    const t = await r.text();
+    throw new Error('写入失败 ' + r.status + ' ' + t.slice(0, 80));
+  }
+}
+async function ghSync(manual){
+  const cfg = ghCfg();
+  if (!cfg.token || !cfg.owner || !cfg.repo){
+    if (manual) toast('先粘贴 Token 并点"连接并同步"');
+    return false;
+  }
+  if (ghBusy) return false;
+  ghBusy = true;
+  ghSetStatus('同步中…');
+  try{
+    const before = JSON.stringify(S.state);
+    const { remote, sha } = await ghGetFile();
+    let merged;
+    if (remote){
+      const last = cfg.last || 0;
+      merged = mergeStates(S.state, remote);
+      // 本机有比云端新的修改 → 需要写回去
+    } else {
+      merged = S.state;
+    }
+    merged = normState(merged);
+    const changedLocally = JSON.stringify(merged) !== before;
+    S.state = merged;
+    writeLocal();
+    const needPush = !remote || JSON.stringify(remote) !== JSON.stringify(merged);
+    if (needPush){
+      await ghPutFile(merged, sha, remote ? '更新记录' : '初始化记录');
+    }
+    cfg.last = Date.now();
+    saveGh(cfg);
+    ghSetStatus('已同步 ' + timeHM() + ' · @' + cfg.owner + '/' + cfg.repo);
+    if (changedLocally || manual){
+      const a = document.activeElement;
+      const typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable);
+      if (!typing) renderAll();
+    }
+    return true;
+  }catch(err){
+    ghSetStatus('同步失败：' + String((err && err.message) || err).slice(0, 90), true);
+    return false;
+  }finally{
+    ghBusy = false;
+  }
+}
+async function ghConnect(){
+  const token = ($('#ghToken').value || '').trim();
+  if (!token){ toast('先把 Token 粘进来'); return; }
+  ghSetStatus('正在验证 Token…');
+  const cfg = Object.assign({}, ghCfg(), { token });
+  saveGh(cfg);
+  try{
+    const r = await ghApi('/user');
+    if (!r.ok) throw new Error('Token 无效或没权限（' + r.status + '）');
+    const me = await r.json();
+    const owner = me.login;
+    let repo = cfg.repo || 'life2027-data';
+    // 仓库不存在就建一个私有的
+    let rr = await ghApi(`/repos/${owner}/${repo}`);
+    if (rr.status === 404){
+      ghSetStatus('没有找到 ' + repo + '，正在创建私有仓库…');
+      const cr = await ghApi('/user/repos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: repo, private: true, auto_init: true, description: '2027 生活系统 · 记录（私有）' })
+      });
+      if (!cr.ok){
+        const t = await cr.text();
+        throw new Error('建仓库失败 ' + cr.status + ' ' + t.slice(0, 100));
+      }
+      await new Promise(res => setTimeout(res, 1200));
+    } else if (!rr.ok){
+      throw new Error('访问仓库失败 ' + rr.status);
+    } else {
+      const info = await rr.json();
+      if (!info.private) {
+        ghSetStatus('注意：仓库 ' + repo + ' 是公开的，记录会被别人看到！正在阻止同步。', true);
+        return;
+      }
+    }
+    saveGh(Object.assign({}, ghCfg(), { owner, repo, branch: 'main', file: 'data.json', token }));
+    await ghSync(true);
+    renderGhStatus();
+  }catch(err){
+    ghSetStatus('连接失败：' + String((err && err.message) || err).slice(0, 90), true);
+  }
+}
+
+function renderGhStatus(){
+  const cfg = ghCfg();
+  const el = $('#ghStatus');
+  if (!el) return;
+  const card = $('#ghCard');
+  if (card) card.style.display = '';
+  if (cfg.token && cfg.owner && cfg.repo){
+    el.innerHTML = `已连接 <code>${esc(cfg.owner)}/${esc(cfg.repo)}</code>` +
+      (cfg.last ? ` · 上次同步 ${new Date(cfg.last).toLocaleTimeString('zh-CN', { hour12: false })}` : '');
+    const t = $('#ghToken');
+    if (t && !t.value) t.value = cfg.token;
+  } else {
+    el.textContent = '还没连接。填一个 GitHub Token，手机和电脑就共用同一份记录了。';
+  }
+}
+
+/* ============ 渲染：顶部 ============ */
+function renderHeader(){
+  const d = new Date();
+  const wd = '日一二三四五六'[d.getDay()];
+  const start = parseYMD((S.state.settings && S.state.settings.start) || '2027-01-01');
+  const dayN = Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - start) / 86400000) + 1;
+  $('#sub').innerHTML = `${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日 · 周${wd}<br>第 ${dayN} 天`;
+}
+
+/* ============ 渲染：今天 ============ */
+function renderToday(){
+  const d = viewDate;
+  const vd = parseYMD(d);
+  const doy = Math.floor((vd - new Date(vd.getFullYear(), 0, 0)) / 86400000);
+  $('#quote').textContent = QUOTES[doy % QUOTES.length];
+  renderDayNav();
+
+  const day = getDay(d);
+  const e = day.evening;
+
+  $$('.three-i').forEach((inp, i) => {
+    inp.value = day.morning.three[i] || '';
+  });
+  const diary = $('#diary');
+  if (diary.value !== e.diary) diary.value = e.diary;
+  updateDiaryCount();
+
+  ['energy','mood','focus'].forEach(k => {
+    const el = $('#' + k);
+    el.value = e[k];
+    $('#' + k + 'V').textContent = e[k];
+  });
+  setHabit('h-early', 'early', e.habits.early);
+  setHabit('h-move', 'move', e.habits.move);
+  setHabit('h-read', 'read', e.habits.read);
+  setHabit('h-jp', 'jp', e.habits.jp);
+  setHabit('h-make', 'make', e.habits.make);
+
+  $('#tomorrow').value = e.tomorrow || '';
+
+  // 表达练习
+  const ex = day.expression;
+  const eh = $('#exHeard');
+  if (eh && eh.value !== ex.heard) eh.value = ex.heard;
+  const es = $('#exSaid');
+  if (es && es.value !== ex.said) es.value = ex.said;
+  renderMech(ex.mech);
+  renderExprTip(ex.mech);
+
+  renderDone();
+}
+
+function renderDayNav(){
+  const isToday = viewDate === todayStr();
+  const d = parseYMD(viewDate);
+  const wd = '日一二三四五六'[d.getDay()];
+  const lab = $('#dLabel');
+  if (lab) lab.textContent = (isToday ? '今天 · ' : '') + `${d.getMonth()+1}月${d.getDate()}日 周${wd}`;
+  const next = $('#dNext');
+  if (next) next.disabled = isToday;
+  const back = $('#dToday');
+  if (back) back.style.visibility = isToday ? 'hidden' : 'visible';
+}
+
+function renderMech(sel){
+  const wrap = $('#exMech');
+  if (!wrap) return;
+  wrap.innerHTML = MECHANISMS.map(m =>
+    `<button class="chip ${sel === m.k ? 'on' : ''}" data-mech="${m.k}">${m.label}</button>`
+  ).join('');
+  wrap.querySelectorAll('[data-mech]').forEach(b => {
+    b.addEventListener('click', () => {
+      const day = ensureDay(viewDate);
+      day.expression.mech = (day.expression.mech === b.dataset.mech) ? '' : b.dataset.mech;
+      day._m = Date.now();
+      renderMech(day.expression.mech);
+      renderExprTip(day.expression.mech);
+      touch();
+    });
+  });
+}
+function renderExprTip(mech){
+  const el = $('#exTip');
+  if (!el) return;
+  const m = MECHANISMS.find(x => x.k === mech);
+  if (m && m.tip){ el.textContent = m.tip; return; }
+  const vd = parseYMD(viewDate);
+  const doy = Math.floor((vd - new Date(vd.getFullYear(), 0, 0)) / 86400000);
+  el.textContent = EXPR_TIPS[doy % EXPR_TIPS.length];
+}
+
+function setHabit(id, key, val){ $('#' + id).checked = !!val; }
+function updateDiaryCount(){
+  const n = ($('#diary').value || '').length;
+  $('#diaryCount').textContent = n ? `已写 ${n} 字` : '';
+}
+function renderDone(){
+  const e = getDay(viewDate).evening;
+  const btn = $('#doneBtn');
+  const note = $('#doneNote');
+  const isToday = viewDate === todayStr();
+  const dayWord = isToday ? '今天' : '这一天';
+  if (e.done){
+    btn.textContent = `${dayWord}已完成 ✓  （点一下取消）`;
+    btn.classList.add('done');
+    const st = stats();
+    note.textContent = isToday ? `已连续 ${st.streak} 天。` : '已标记完成。';
+    note.classList.remove('warn');
+  } else {
+    btn.textContent = `完成${dayWord}`;
+    btn.classList.remove('done');
+    const st = stats();
+    if (!isToday){
+      note.textContent = '补记也行。';
+      note.classList.remove('warn');
+    } else if (st.total > 0 && st.streak === 0){
+      note.textContent = '昨天断了也没关系，今天回来就行。';
+      note.classList.add('warn');
+    } else if (st.total > 0){
+      note.textContent = `已连续 ${st.streak} 天，今天写完就 +1。`;
+      note.classList.remove('warn');
+    } else {
+      note.textContent = '写两行也算。';
+      note.classList.remove('warn');
+    }
+  }
+}
+
+/* ============ 渲染：目标 ============ */
+function renderGoals(){
+  const wrap = $('#goalList');
+  wrap.innerHTML = S.state.goals.map((g, idx) => `
+    <div class="card goal">
+      <div class="gtop">
+        <input data-gtitle="${idx}" value="${esc(g.title || '')}" placeholder="这个面叫什么" aria-label="目标名">
+        <input data-gmin="${idx}" value="${esc(g.min || '')}" placeholder="最小版本" aria-label="最小版本">
+      </div>
+      <input data-gwhy="${idx}" value="${esc(g.why || '')}" placeholder="为什么是这个面" aria-label="为什么">
+      <div class="bar"><i style="width:${Math.max(0, Math.min(100, +g.progress || 0))}%"></i></div>
+      <div class="plab">今年走完 <b data-pv="${idx}">${+g.progress || 0}</b>%</div>
+      <input type="range" min="0" max="100" value="${+g.progress || 0}" data-prog="${idx}" style="width:100%; accent-color:#2f6f63">
+      <div class="next">
+        <label>本周下一步</label>
+        <input data-next="${idx}" value="${esc(g.next || '')}" placeholder="只写一件">
+      </div>
+    </div>
+  `).join('');
+  wrap.querySelectorAll('[data-prog]').forEach(el => {
+    el.addEventListener('input', () => {
+      const i = +el.dataset.prog;
+      S.state.goals[i].progress = +el.value;
+      S.state.goals[i]._m = Date.now();
+      wrap.querySelector(`[data-pv="${i}"]`).textContent = el.value;
+      touch();
+    });
+  });
+  wrap.querySelectorAll('[data-next]').forEach(el => {
+    el.addEventListener('input', () => {
+      const g = S.state.goals[+el.dataset.next];
+      g.next = el.value;
+      g._m = Date.now();
+      touch();
+    });
+  });
+  wrap.querySelectorAll('[data-gtitle]').forEach(el => {
+    el.addEventListener('input', () => {
+      const g = S.state.goals[+el.dataset.gtitle];
+      g.title = el.value;
+      g._m = Date.now();
+      touch();
+    });
+  });
+  wrap.querySelectorAll('[data-gmin]').forEach(el => {
+    el.addEventListener('input', () => {
+      const g = S.state.goals[+el.dataset.gmin];
+      g.min = el.value;
+      g._m = Date.now();
+      touch();
+    });
+  });
+  wrap.querySelectorAll('[data-gwhy]').forEach(el => {
+    el.addEventListener('input', () => {
+      const g = S.state.goals[+el.dataset.gwhy];
+      g.why = el.value;
+      g._m = Date.now();
+      touch();
+    });
+  });
+}
+
+/* ============ 渲染：复盘 ============ */
+function renderReview(){
+  const now = new Date();
+  const wk = isoWeekKey(now);
+  const mk = monthKey(now);
+  $('#weekKey').textContent = weekRange(now);
+  $('#monthKey').textContent = mk;
+
+  const w = S.state.weeks[wk] || { q: ['', '', '', '', ''] };
+  for (let i = 0; i < 5; i++){
+    const el = $('#w' + i);
+    if (el.value !== (w.q[i] || '')) el.value = w.q[i] || '';
+  }
+  const m = S.state.months[mk] || { q: ['', '', '', ''] };
+  for (let i = 0; i < 4; i++){
+    const el = $('#m' + i);
+    if (el.value !== (m.q[i] || '')) el.value = m.q[i] || '';
+  }
+
+  const wish = $('#wishList');
+  wish.innerHTML = S.state.wishlist.map((w, i) => `
+    <label class="wish ${w.done ? 'done' : ''}">
+      <input type="checkbox" ${w.done ? 'checked' : ''} data-wish="${i}">
+      <span>${esc(w.text || '')}</span>
+    </label>
+  `).join('');
+  wish.querySelectorAll('[data-wish]').forEach(el => {
+    el.addEventListener('change', () => {
+      const i = +el.dataset.wish;
+      S.state.wishlist[i].done = el.checked;
+      S.state.wishlist[i]._m = Date.now();
+      el.parentElement.classList.toggle('done', el.checked);
+      touch();
+    });
+  });
+
+  renderDecisions();
+}
+
+function renderDecisions(){
+  const wrap = $('#decList');
+  const list = (S.state.decisions || []).slice().reverse();
+  if (!list.length){
+    wrap.innerHTML = '<div class="note">还没有。把"现在就想做、但可能以后会后悔"的事放进来。</div>';
+    return;
+  }
+  wrap.innerHTML = list.map(d => {
+    const due = new Date(d.dueAt).getTime();
+    const left = Math.ceil((due - Date.now()) / 3600000);
+    let stateTxt, cls;
+    if (d.status === 'keep'){ stateTxt = '决定：还是想做'; cls = 'keep'; }
+    else if (d.status === 'drop'){ stateTxt = '决定：算了'; cls = 'drop'; }
+    else { stateTxt = left > 0 ? `冷静期还剩约 ${left} 小时` : '冷静期已过，可以决定了'; cls = 'pending'; }
+    const cd = new Date(d.createdAt || 0);
+    const created = isNaN(cd.getTime()) ? '' : `${cd.getMonth()+1}月${cd.getDate()}日 ${pad(cd.getHours())}:${pad(cd.getMinutes())}`;
+    return `
+      <div class="dec ${cls}">
+        <div class="dtxt">${esc(d.text || '')}</div>
+        <div class="dmeta"><span>写于 ${created}</span><span>${stateTxt}</span></div>
+        ${d.status === 'pending' ? `
+        <div class="dact">
+          <button class="ghost accent" data-dec-keep="${d.id}">还是想做</button>
+          <button class="ghost" data-dec-drop="${d.id}">算了</button>
+        </div>` : ''}
+      </div>`;
+  }).join('');
+  wrap.querySelectorAll('[data-dec-keep]').forEach(b => b.addEventListener('click', () => setDecision(b.dataset.decKeep, 'keep')));
+  wrap.querySelectorAll('[data-dec-drop]').forEach(b => b.addEventListener('click', () => setDecision(b.dataset.decDrop, 'drop')));
+}
+function setDecision(id, status){
+  const d = S.state.decisions.find(x => x.id === id);
+  if (!d) return;
+  d.status = status;
+  d.decidedAt = nowISO();
+  d._m = Date.now();
+  touch();
+  renderDecisions();
+  toast(status === 'keep' ? '那就去做，别再三心二意。' : '放下也好，这决定值钱。');
+}
+
+/* ============ 渲染：记录 ============ */
+function stats(){
+  const days = S.state.days || {};
+  const doneKeys = Object.keys(days).filter(k => days[k] && days[k].evening && days[k].evening.done).sort();
+  const set = new Set(doneKeys);
+  let streak = 0;
+  const d = new Date();
+  if (!set.has(todayStr())) d.setDate(d.getDate() - 1);
+  let k = fmtDate(d);
+  while (set.has(k)){ streak++; d.setDate(d.getDate() - 1); k = fmtDate(d); }
+  return { total: doneKeys.length, streak, set };
+}
+
+function renderMore(){
+  const st = stats();
+  $('#stTotal').textContent = st.total;
+  $('#stStreak').textContent = st.streak;
+
+  const start = parseYMD((S.state.settings && S.state.settings.start) || '2027-01-01');
+  const end = new Date(start.getFullYear(), 11, 31);
+  const now = new Date();
+  const pct = Math.max(0, Math.min(100, Math.round((now - start) / Math.max(1, (end - start)) * 100)));
+  $('#stYear').textContent = pct + '%';
+
+  const note = $('#streakNote');
+  if (st.total === 0) note.textContent = '第一天，随便写两行就算开始。';
+  else if (st.streak === 0) note.textContent = '断过没关系。今天写了，连续就从 1 重新数。';
+  else note.textContent = `已经连续 ${st.streak} 天。`;
+
+  drawChart();
+  renderNetInfo();
+  renderLineList();
+}
+
+function collectLines(){
+  const days = S.state.days || {};
+  const out = [];
+  Object.keys(days).sort().reverse().forEach(k => {
+    const x = days[k] && days[k].expression;
+    if (!x) return;
+    if (x.heard) out.push({ date: k, text: x.heard, kind: 'heard', mech: x.mech || '' });
+    if (x.said) out.push({ date: k, text: x.said, kind: 'said', mech: x.mech || '' });
+  });
+  return out;
+}
+
+function renderLineList(){
+  const wrap = $('#lineList');
+  if (!wrap) return;
+  const lines = collectLines();
+  if (!lines.length){
+    wrap.innerHTML = '<div class="note">还没有。去"今天"页写一句——听到的、或自己说出口的，都算。</div>';
+    return;
+  }
+  const mechLabel = k => (MECHANISMS.find(m => m.k === k) || {}).label || '';
+  wrap.innerHTML = lines.slice(0, 60).map(l => `
+    <div class="line">
+      <div class="ld">${esc(l.date)} · ${l.kind === 'said' ? '我说的' : '听到的'}</div>
+      <div class="lt">${esc(l.text)}${l.mech ? `<span class="lm">${esc(mechLabel(l.mech))}</span>` : ''}</div>
+    </div>
+  `).join('');
+}
+
+function drawChart(){
+  const cv = $('#chart');
+  if (!cv || !cv.getContext) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth || 320, h = 150;
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const days = [];
+  for (let i = 29; i >= 0; i--){
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const day = peekDay(fmtDate(d));
+    const e = day && day.evening;
+    days.push({ d: fmtDate(d), e: e || null });
+  }
+  const padL = 8, padR = 8, padT = 12, padB = 18;
+  const x = i => padL + (w - padL - padR) * (i / 29);
+  const y = v => padT + (h - padT - padB) * (1 - (v - 1) / 9);
+
+  ctx.strokeStyle = '#ece5d6';
+  ctx.lineWidth = 1;
+  for (let v = 1; v <= 10; v += 3){
+    ctx.beginPath(); ctx.moveTo(padL, y(v)); ctx.lineTo(w - padR, y(v)); ctx.stroke();
+  }
+
+  function line(key, color){
+    let started = false;
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.8;
+    ctx.lineJoin = 'round';
+    days.forEach((p, i) => {
+      if (!p.e || p.e[key] === undefined) { started = false; return; }
+      const px = x(i), py = y(+p.e[key]);
+      if (!started){ ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+  }
+  line('energy', '#2f6f63');
+  line('mood', '#c05a33');
+
+  ctx.fillStyle = '#8b8478';
+  ctx.font = '11px sans-serif';
+  ctx.fillText('← 30 天前', padL, h - 5);
+  const t = '今天';
+  ctx.fillText(t, w - padR - ctx.measureText(t).width, h - 5);
+
+  // 图例
+  ctx.fillStyle = '#2f6f63'; ctx.fillRect(padL + 62, h - 12, 10, 3);
+  ctx.fillStyle = '#8b8478'; ctx.fillText('精力', padL + 76, h - 6);
+  ctx.fillStyle = '#c05a33'; ctx.fillRect(padL + 112, h - 12, 10, 3);
+  ctx.fillStyle = '#8b8478'; ctx.fillText('情绪', padL + 126, h - 6);
+}
+
+function renderNetInfo(){
+  const el = $('#netInfo');
+  if (!el) return;
+  if (S.mode === 'server'){
+    el.innerHTML = '当前：电脑本机服务。<br>';
+    fetch('/api/info').then(r => r.json()).then(info => {
+      const ips = info.ips || [];
+      el.innerHTML = '当前：电脑本机服务（同一 WiFi 可访问）。<br>' +
+        `电脑：<code>http://localhost:${info.port}/</code><br>` +
+        (ips.length ? `手机：<code>http://${ips[0]}:${info.port}/</code><br>` : '') +
+        '数据在电脑的 <code>E:\\2027\\data.json</code>，每天自动备份到 backup 文件夹。';
+    }).catch(() => {});
+  } else {
+    el.innerHTML = '当前：本机模式（数据存在这台设备的浏览器里，断网也能用）。<br>' +
+      '要手机和电脑共用一份，就在上面填 GitHub Token 连上云同步。<br>' +
+      '换设备、清浏览器数据前记得点"导出备份"。';
+  }
+}
+
+/* ============ 事件 ============ */
+function bindEvents(){
+  // 日期切换
+  $('#dPrev').addEventListener('click', () => {
+    const d = parseYMD(viewDate);
+    d.setDate(d.getDate() - 1);
+    viewDate = fmtDate(d);
+    renderToday();
+  });
+  $('#dNext').addEventListener('click', () => {
+    const d = parseYMD(viewDate);
+    d.setDate(d.getDate() + 1);
+    if (fmtDate(d) > todayStr()) return;
+    viewDate = fmtDate(d);
+    renderToday();
+  });
+  $('#dToday').addEventListener('click', () => {
+    viewDate = todayStr();
+    renderToday();
+  });
+
+  // 表达练习
+  $('#exHeard').addEventListener('input', e => {
+    const day = ensureDay(viewDate);
+    day.expression.heard = e.target.value;
+    day._m = Date.now();
+    touch();
+  });
+  $('#exSaid').addEventListener('input', e => {
+    const day = ensureDay(viewDate);
+    day.expression.said = e.target.value;
+    day._m = Date.now();
+    touch();
+  });
+
+  // 顶部三件事
+  $$('.three-i').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const day = ensureDay(viewDate);
+      day.morning.three[+inp.dataset.i] = inp.value;
+      day._m = Date.now();
+      touch();
+    });
+  });
+
+  // 日记
+  $('#diary').addEventListener('input', e => {
+    const day = ensureDay(viewDate);
+    day.evening.diary = e.target.value;
+    day._m = Date.now();
+    updateDiaryCount();
+    touch();
+  });
+
+  // 滑块
+  ['energy','mood','focus'].forEach(k => {
+    const el = $('#' + k);
+    el.addEventListener('input', () => {
+      const day = ensureDay(viewDate);
+      day.evening[k] = +el.value;
+      day._m = Date.now();
+      $('#' + k + 'V').textContent = el.value;
+      touch();
+    });
+  });
+
+  // 习惯
+  ['early','move','read','jp','make'].forEach(k => {
+    const el = $('#h-' + k);
+    el.addEventListener('change', () => {
+      const day = ensureDay(viewDate);
+      day.evening.habits[k] = el.checked;
+      day._m = Date.now();
+      touch();
+    });
+  });
+
+  // 明天第一件事
+  $('#tomorrow').addEventListener('input', e => {
+    const day = ensureDay(viewDate);
+    day.evening.tomorrow = e.target.value;
+    day._m = Date.now();
+    touch();
+  });
+
+  // 完成今天
+  $('#doneBtn').addEventListener('click', () => {
+    const d = ensureDay(viewDate);
+    d.evening.done = !d.evening.done;
+    d.evening.doneAt = d.evening.done ? nowISO() : null;
+    d._m = Date.now();
+    touch();
+    renderDone();
+    if (d.evening.done) toast(viewDate === todayStr() ? '今天收工。明天见。' : '这一天已标记完成。');
+  });
+
+  // 句子库：随机翻一句
+  const shuffleBtn = $('#lineShuffle');
+  if (shuffleBtn) shuffleBtn.addEventListener('click', () => {
+    const lines = collectLines();
+    const out = $('#lineShuffleOut');
+    if (!out) return;
+    if (!lines.length){ out.textContent = '句子库还是空的。先去"今天"页记一句。'; return; }
+    const pick = lines[Math.floor(Math.random() * lines.length)];
+    out.textContent = `${pick.date} · ${pick.text}`;
+  });
+
+  // 决策缓冲
+  $('#decAdd').addEventListener('click', () => {
+    const txt = $('#decText').value.trim();
+    if (!txt){ toast('写一句就好'); return; }
+    const now = new Date();
+    S.state.decisions.push({
+      id: 'd' + Date.now(),
+      text: txt,
+      createdAt: now.toISOString(),
+      dueAt: new Date(now.getTime() + 24 * 3600 * 1000).toISOString(),
+      status: 'pending',
+      _m: Date.now()
+    });
+    $('#decText').value = '';
+    touch();
+    renderDecisions();
+    toast('记下了。24 小时后再看。');
+  });
+
+  // 周复盘
+  for (let i = 0; i < 5; i++){
+    const el = $('#w' + i);
+    el.addEventListener('input', () => {
+      const w = ensureWeek(isoWeekKey(new Date()));
+      w.q[i] = el.value;
+      w._m = Date.now();
+      touch();
+    });
+  }
+  // 月复盘
+  for (let i = 0; i < 4; i++){
+    const el = $('#m' + i);
+    el.addEventListener('input', () => {
+      const m = ensureMonth(monthKey(new Date()));
+      m.q[i] = el.value;
+      m._m = Date.now();
+      touch();
+    });
+  }
+
+  // 导出
+  $('#exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(S.state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `2027-backup-${todayStr()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+
+  // 导入
+  $('#importFile').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = async () => {
+      try{
+        const obj = JSON.parse(r.result);
+        if (!obj || typeof obj !== 'object' || !obj.days) throw new Error('bad');
+        S.state = obj;
+        S.state.days = obj.days || {};
+        S.state.weeks = obj.weeks || {};
+        S.state.months = obj.months || {};
+        S.state.decisions = obj.decisions || [];
+        S.state.goals = obj.goals || [];
+        S.state.wishlist = obj.wishlist || [];
+        S.state.settings = obj.settings || {};
+        await flush();
+        renderAll();
+        toast('导入完成');
+      }catch(err){
+        toast('这个文件不对，没导入', true);
+      }
+      e.target.value = '';
+    };
+    r.readAsText(f);
+  });
+
+  // 云同步
+  const ghConnectBtn = $('#ghConnect');
+  if (ghConnectBtn) ghConnectBtn.addEventListener('click', ghConnect);
+  const ghSyncBtn = $('#ghSyncBtn');
+  if (ghSyncBtn) ghSyncBtn.addEventListener('click', () => ghSync(true));
+  const ghUnlinkBtn = $('#ghUnlink');
+  if (ghUnlinkBtn) ghUnlinkBtn.addEventListener('click', () => {
+    saveGh({});
+    const t = $('#ghToken'); if (t) t.value = '';
+    renderGhStatus();
+    toast('已断开，数据还在这台设备上');
+  });
+
+  // 底部导航
+  $$('#tabs button').forEach(b => {
+    b.addEventListener('click', () => show(b.dataset.view));
+  });
+
+  window.addEventListener('resize', () => {
+    if (currentView === 'more') drawChart();
+  });
+}
+
+let currentView = 'today';
+function show(name){
+  currentView = name;
+  $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.view === name));
+  if (name === 'today') renderToday();
+  if (name === 'goals') renderGoals();
+  if (name === 'review') renderReview();
+  if (name === 'more') renderMore();
+  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'auto' : 'auto' });
+}
+
+function renderAll(){
+  renderHeader();
+  renderToday();
+  renderGoals();
+  renderReview();
+  renderMore();
+  renderGhStatus();
+}
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ============ 启动 ============ */
+async function probeServer(){
+  try{
+    const r = await fetch('/api/state', { cache: 'no-store' });
+    if (!r.ok) return null;
+    const ct = r.headers.get('content-type') || '';
+    if (ct.indexOf('json') === -1) return null;
+    return await r.json();
+  }catch(e){ return null; }
+}
+
+(async function boot(){
+  let cached = readLocal();
+  if (cached) S.state = normState(cached);
+
+  const serverState = await probeServer();
+  if (serverState){
+    S.mode = 'server';
+    S.state = cached ? mergeStates(cached, serverState) : normState(serverState);
+    writeLocal();
+    bindEvents();
+    statusEl = $('#saveStatus');
+    renderAll();
+    if (JSON.stringify(serverState) !== JSON.stringify(S.state)) flush();
+  } else {
+    S.mode = 'local';
+    if (!S.state) S.state = freshState();
+    writeLocal();
+    bindEvents();
+    statusEl = $('#saveStatus');
+    renderAll();
+  }
+
+  if (ghCfg().token && ghCfg().owner && ghCfg().repo) ghSync().catch(() => {});
+  setInterval(() => {
+    if (!document.hidden && ghCfg().token && ghCfg().owner && ghCfg().repo) ghSync().catch(() => {});
+  }, 60000);
+
+  // 离线可用（需要 https 或 localhost）
+  if ('serviceWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
